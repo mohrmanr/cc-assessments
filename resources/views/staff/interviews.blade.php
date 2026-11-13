@@ -84,8 +84,6 @@
                                                         by {{ $result->enteredBy->name }}
                                                     @endif
                                                 </p>
-                                            @elseif (! $consented)
-                                                <span class="text-xs text-gray-500">Awaiting consent</span>
                                             @else
                                                 <a href="{{ route('staff.interviews.show', [$instrument, $participant]) }}" class="inline-flex rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">
                                                     Enter answers

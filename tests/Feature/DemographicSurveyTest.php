@@ -76,18 +76,6 @@ class DemographicSurveyTest extends TestCase
         $participantProfile = $this->participant->participantProfile;
         $clinician = User::query()->where('email', 'clinician@connectionscounseling.test')->firstOrFail();
 
-        $this->actingAs($clinician)->get(route('staff.interviews.index'))
-            ->assertOk()
-            ->assertSee('Awaiting consent')
-            ->assertDontSee(route('staff.interviews.show', [$instrument, $participantProfile]), false);
-        $this->actingAs($clinician)
-            ->post(route('staff.interviews.store', [$instrument, $participantProfile]), $this->validAnswers())
-            ->assertSessionHasErrors('interview');
-        $this->assertFalse(AssessmentResult::query()->where('instrument_id', $instrument->id)->exists());
-
-        $this->actingAs($this->participant)->post(route('participant.consent.store'), ['decision' => 'yes'])
-            ->assertRedirect(route('participant.dashboard'));
-
         $this->actingAs($this->participant)->get(route('participant.dashboard'))
             ->assertOk()
             ->assertDontSee('Demographics');
@@ -100,7 +88,8 @@ class DemographicSurveyTest extends TestCase
         $this->actingAs($clinician)->get(route('staff.interviews.index'))
             ->assertOk()
             ->assertSee($this->participant->name)
-            ->assertSee(route('staff.interviews.show', [$instrument, $participantProfile]), false);
+            ->assertSee(route('staff.interviews.show', [$instrument, $participantProfile]), false)
+            ->assertDontSee('Awaiting consent');
 
         $this->actingAs($clinician)->get(route('staff.interviews.show', [$instrument, $participantProfile]))
             ->assertOk()

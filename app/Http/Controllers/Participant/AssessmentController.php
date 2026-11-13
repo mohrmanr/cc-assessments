@@ -79,10 +79,6 @@ class AssessmentController extends Controller
     {
         abort_unless($instrument->isStaffAdministered() && $instrument->is_active, 404);
 
-        if (! $participant->hasConsented()) {
-            return $this->redirectAwaitingConsent($participant);
-        }
-
         $followUp = app(AssessmentFollowUp::class);
         $mode = $this->resolveAdministrationMode($followUp, $participant, $instrument);
         if ($mode === null) {
@@ -106,10 +102,6 @@ class AssessmentController extends Controller
     public function staffStore(Request $request, Instrument $instrument, Participant $participant, InstrumentScorer $scorer, TreatmentRecommendationService $recommendations): RedirectResponse
     {
         abort_unless($instrument->isStaffAdministered() && $instrument->is_active, 404);
-
-        if (! $participant->hasConsented()) {
-            return $this->redirectAwaitingConsent($participant);
-        }
 
         $followUp = app(AssessmentFollowUp::class);
         $mode = $this->resolveAdministrationMode($followUp, $participant, $instrument);
@@ -137,13 +129,6 @@ class AssessmentController extends Controller
         return redirect()
             ->route('staff.interviews.index')
             ->with('status', "Saved {$instrument->name} ({$label}) for {$participant->user->name} (User ID {$participant->user_id}).");
-    }
-
-    protected function redirectAwaitingConsent(Participant $participant): RedirectResponse
-    {
-        return redirect()
-            ->route('staff.interviews.index')
-            ->withErrors(['interview' => "{$participant->user->name} has not agreed to the informed consent form yet. Interview answers can't be entered until they click Yes on their consent page."]);
     }
 
     protected function showBaselineSurvey(string $slug): View|RedirectResponse

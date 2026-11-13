@@ -37,20 +37,16 @@ class InformedConsentTest extends TestCase
             ->count();
     }
 
-    public function test_surveys_are_locked_until_consent(): void
+    public function test_surveys_are_available_before_consent(): void
     {
         $this->actingAs($this->participant)->get(route('participant.dashboard'))
             ->assertOk()
             ->assertSee('Review consent form')
-            ->assertSee('Locked')
-            ->assertDontSee(route('participant.assessments.pcl5'), false);
+            ->assertDontSee('Locked')
+            ->assertSee(route('participant.assessments.pcl5'), false);
 
         $this->actingAs($this->participant)->get(route('participant.assessments.pcl5'))
-            ->assertRedirect(route('participant.consent.show'));
-        $this->actingAs($this->participant)->post(route('participant.assessments.pcl5.store'), [])
-            ->assertRedirect(route('participant.consent.show'));
-        $this->actingAs($this->participant)->get(route('participant.assessments.show', $this->pcl5))
-            ->assertRedirect(route('participant.consent.show'));
+            ->assertOk();
         $this->assertSame(0, $this->resultCount());
 
         $this->actingAs($this->participant)->get(route('participant.consent.show'))
@@ -70,10 +66,10 @@ class InformedConsentTest extends TestCase
         $this->actingAs($this->participant)->get(route('participant.dashboard'))
             ->assertOk()
             ->assertSee('you chose not to participate')
-            ->assertSee('Review consent form again')
-            ->assertSee('Locked');
+            ->assertDontSee('Locked')
+            ->assertSee(route('participant.assessments.pcl5'), false);
         $this->actingAs($this->participant)->get(route('participant.assessments.pcl5'))
-            ->assertRedirect(route('participant.consent.show'));
+            ->assertOk();
 
         $this->actingAs($this->participant)->post(route('participant.consent.store'), ['decision' => 'yes'])
             ->assertRedirect(route('participant.dashboard'));
