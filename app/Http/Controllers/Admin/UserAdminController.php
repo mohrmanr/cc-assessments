@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\User;
 use App\Services\CourseWorkflow;
+use App\Support\EmailAddress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -65,13 +66,13 @@ class UserAdminController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', 'lowercase', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
         ]);
 
         $user = User::query()->create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'email' => EmailAddress::normalize($validated['email']),
             'password' => Hash::make($validated['password']),
             'role' => UserRole::Learner,
             'is_active' => true,

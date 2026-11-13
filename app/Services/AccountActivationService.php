@@ -8,8 +8,10 @@ use App\Models\AccountInvitation;
 use App\Models\Participant;
 use App\Models\ScreeningSubmission;
 use App\Models\User;
+use App\Support\EmailAddress;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AccountActivationService
 {
@@ -40,9 +42,20 @@ class AccountActivationService
             abort(403, 'An account has already been activated for this screening.');
         }
 
+        $email = EmailAddress::normalize($submission->email);
+        if ($email === null) {
+            abort(422, 'This screening is missing a valid email address.');
+        }
+
+        if (User::query()->where('email', $email)->exists()) {
+            throw ValidationException::withMessages([
+                'email' => 'An account already exists for this email address. Sign in with that account instead of activating again.',
+            ]);
+        }
+
         $user = User::query()->create([
             'name' => trim($submission->first_name.' '.$submission->last_name),
-            'email' => $submission->email,
+            'email' => $email,
             'password' => Hash::make($password),
             'role' => UserRole::Participant,
             'email_verified_at' => now(),
