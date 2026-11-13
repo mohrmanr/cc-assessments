@@ -46,7 +46,7 @@
 
                 <div class="bg-white shadow-sm rounded-lg p-5 space-y-3">
                     <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">3. Course video</p>
-                    <p class="text-sm text-gray-700">Watch the webinar placeholder, then mark it complete.</p>
+                    <p class="text-sm text-gray-700">Watch the webinar, then mark it complete.</p>
                     @if ($steps['video_done'])
                         <span class="inline-flex rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-800">Complete</span>
                         <a href="{{ route('courses.video', $course) }}" class="block text-sm font-semibold text-indigo-600">Replay</a>

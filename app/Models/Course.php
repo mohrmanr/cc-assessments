@@ -16,6 +16,7 @@ class Course extends Model
         'requires_payment',
         'pass_percent',
         'video_placeholder',
+        'video_url',
         'is_active',
     ];
 
