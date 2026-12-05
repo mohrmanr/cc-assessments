@@ -74,10 +74,15 @@ class CourseQuizAnswerKeyTest extends TestCase
         $admin = User::query()->where('email', 'admin@connectionscounseling.test')->firstOrFail();
         $course = Course::query()->where('slug', 'essential-cbt-sud')->firstOrFail();
 
+        $q4 = collect($course->posttest->items)->firstWhere('id', 'q4');
+        $this->assertSame('C', $q4['correct'] ?? null);
+
         $this->actingAs($admin)->get(route('admin.courses.quizzes.edit', [$course, 'posttest']))
             ->assertOk()
             ->assertSee('Answer key')
             ->assertSee('Scored (counts toward pass mark)')
-            ->assertSee('Unscored items');
+            ->assertSee('Unscored items')
+            ->assertSee('Selected key:')
+            ->assertSee('x-model="item.correct"', false);
     }
 }

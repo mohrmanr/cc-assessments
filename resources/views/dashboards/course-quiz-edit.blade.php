@@ -182,13 +182,26 @@
                                 </div>
                             </template>
 
-                            <div x-show="item.scored" class="rounded-md bg-amber-50 border border-amber-100 p-3">
-                                <label class="block text-xs font-semibold uppercase tracking-wide text-amber-900" :for="'item-correct-' + index">Answer key (correct choice)</label>
-                                <select :id="'item-correct-' + index" class="mt-1 block w-40 rounded-md border-amber-200 text-sm" :name="'items[' + index + '][correct]'" x-model="item.correct">
-                                    <template x-for="choice in item.choices" :key="choice.key">
-                                        <option :value="choice.key" x-text="choice.key"></option>
+                            <div x-show="item.scored" class="rounded-md bg-amber-50 border border-amber-100 p-3 space-y-2">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-amber-900">Answer key (correct choice)</p>
+                                <div class="flex flex-wrap gap-3">
+                                    <template x-for="choice in item.choices" :key="'correct-' + index + '-' + choice.key">
+                                        <label class="inline-flex items-center gap-2 text-sm text-amber-950">
+                                            <input
+                                                type="radio"
+                                                class="border-amber-300 text-indigo-600"
+                                                :name="'items[' + index + '][correct]'"
+                                                :value="choice.key"
+                                                x-model="item.correct"
+                                            >
+                                            <span x-text="choice.key"></span>
+                                        </label>
                                     </template>
-                                </select>
+                                </div>
+                                <p class="text-xs text-amber-800">
+                                    Selected key:
+                                    <span class="font-semibold" x-text="item.correct || '(none)'"></span>
+                                </p>
                             </div>
                         </div>
                     </div>
