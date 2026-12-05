@@ -6,7 +6,7 @@
                 <p class="text-sm text-gray-500">{{ $course->title }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.courses.index') }}" class="rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Back to courses</a>
+                <a href="{{ route('admin.dashboard', ['tab' => 'courses']) }}" class="rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Back to Manage courses</a>
                 <button type="submit" form="course-quiz-form" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Save changes</button>
             </div>
         </div>

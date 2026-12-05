@@ -12,23 +12,38 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('clinical.home')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
-                    @if (Auth::user()->loadMissing('assignedRoles') && Auth::user()->isLearner())
+                    @php
+                        $navUser = Auth::user()->loadMissing('assignedRoles');
+                    @endphp
+                    @if ($navUser->isLearner())
                         <x-nav-link :href="route('courses.index')" :active="request()->routeIs('courses.*')">
                             Courses
                         </x-nav-link>
                     @endif
-                    @if (Auth::user()->isAdmin() || Auth::user()->hasRole(\App\Enums\UserRole::Clinician))
+                    @if ($navUser->isParticipant())
+                        <x-nav-link :href="route('participant.dashboard')" :active="request()->routeIs('participant.*')">
+                            My surveys
+                        </x-nav-link>
+                    @endif
+                    @if ($navUser->isClinician())
+                        <x-nav-link :href="route('clinician.dashboard')" :active="request()->routeIs('clinician.*')">
+                            Caseload
+                        </x-nav-link>
+                    @endif
+                    @if ($navUser->isClinicalSupervisor())
+                        <x-nav-link :href="route('supervisor.dashboard')" :active="request()->routeIs('supervisor.*')">
+                            Screening review
+                        </x-nav-link>
+                    @endif
+                    @if ($navUser->isAdmin() || $navUser->isClinician())
                         <x-nav-link :href="route('staff.interviews.index')" :active="request()->routeIs('staff.interviews.*')">
                             {{ __('Interviews') }}
                         </x-nav-link>
                     @endif
-                    @if (Auth::user()->isAdmin())
-                        <x-nav-link :href="route('admin.courses.index')" :active="request()->routeIs('admin.courses.*')">
-                            CE courses
-                        </x-nav-link>
+                    @if ($navUser->isAdmin())
                         <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
                             Users
                         </x-nav-link>
@@ -85,23 +100,38 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+            @php
+                $navUser = Auth::user()->loadMissing('assignedRoles');
+            @endphp
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('clinical.home')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
-            @if (Auth::user()->isLearner())
+            @if ($navUser->isLearner())
                 <x-responsive-nav-link :href="route('courses.index')" :active="request()->routeIs('courses.*')">
                     Courses
                 </x-responsive-nav-link>
             @endif
-            @if (Auth::user()->isAdmin() || Auth::user()->hasRole(\App\Enums\UserRole::Clinician))
+            @if ($navUser->isParticipant())
+                <x-responsive-nav-link :href="route('participant.dashboard')" :active="request()->routeIs('participant.*')">
+                    My surveys
+                </x-responsive-nav-link>
+            @endif
+            @if ($navUser->isClinician())
+                <x-responsive-nav-link :href="route('clinician.dashboard')" :active="request()->routeIs('clinician.*')">
+                    Caseload
+                </x-responsive-nav-link>
+            @endif
+            @if ($navUser->isClinicalSupervisor())
+                <x-responsive-nav-link :href="route('supervisor.dashboard')" :active="request()->routeIs('supervisor.*')">
+                    Screening review
+                </x-responsive-nav-link>
+            @endif
+            @if ($navUser->isAdmin() || $navUser->isClinician())
                 <x-responsive-nav-link :href="route('staff.interviews.index')" :active="request()->routeIs('staff.interviews.*')">
                     {{ __('Interviews') }}
                 </x-responsive-nav-link>
             @endif
-            @if (Auth::user()->isAdmin())
-                <x-responsive-nav-link :href="route('admin.courses.index')" :active="request()->routeIs('admin.courses.*')">
-                    CE courses
-                </x-responsive-nav-link>
+            @if ($navUser->isAdmin())
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
                     Users
                 </x-responsive-nav-link>

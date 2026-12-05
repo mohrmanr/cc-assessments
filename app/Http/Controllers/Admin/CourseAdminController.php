@@ -72,7 +72,8 @@ class CourseAdminController extends Controller
 
         return redirect()
             ->route('admin.courses.quizzes.edit', [$course, $quizKind->value])
-            ->with('status', "{$label} saved for {$course->title}.");
+            ->with('status', "{$label} saved for {$course->title}.")
+            ->with('admin_tab', 'courses');
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\Admin\CourseAdminController;
 use App\Http\Controllers\Learner\CourseController;
 use App\Http\Controllers\Clinician\CaseloadController;
+use App\Http\Controllers\ClinicalHomeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Participant\AssessmentController;
 use App\Http\Controllers\Participant\ConsentController;
@@ -29,6 +30,9 @@ Route::post('/activate/{token}', [AccountActivationController::class, 'store'])-
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
+Route::get('/clinical', ClinicalHomeController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('clinical.home');
 
 Route::middleware(['auth', 'verified', 'role:learner,admin'])->group(function () {
     Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');

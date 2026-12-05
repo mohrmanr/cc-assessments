@@ -153,18 +153,103 @@ class User extends Authenticatable
         return $this->hasRole(UserRole::Learner);
     }
 
+    public function hasCoursesProduct(): bool
+    {
+        return $this->isLearner();
+    }
+
+    public function hasClinicalProduct(): bool
+    {
+        return $this->isAdmin()
+            || $this->isClinicalSupervisor()
+            || $this->isClinician()
+            || $this->isParticipant();
+    }
+
+    public function needsProductHub(): bool
+    {
+        return $this->hasClinicalProduct() && $this->hasCoursesProduct();
+    }
+
+    /**
+     * Clinical Assessment destinations for this Account, highest-ops first.
+     *
+     * @return list<array{route: string, label: string, description: string}>
+     */
+    public function clinicalDestinations(): array
+    {
+        $destinations = [];
+
+        if ($this->isAdmin()) {
+            $destinations[] = [
+                'route' => 'admin.dashboard',
+                'label' => 'Admin tools',
+                'description' => 'Screenings, assessments, Manage courses, and uploads.',
+            ];
+        }
+
+        if ($this->isClinician()) {
+            $destinations[] = [
+                'route' => 'clinician.dashboard',
+                'label' => 'Caseload',
+                'description' => 'Participants assigned to you and treatment recommendations.',
+            ];
+        }
+
+        if ($this->isClinicalSupervisor()) {
+            $destinations[] = [
+                'route' => 'supervisor.dashboard',
+                'label' => 'Screening review',
+                'description' => 'Approve or decline eligibility screenings.',
+            ];
+        }
+
+        if ($this->isParticipant()) {
+            $destinations[] = [
+                'route' => 'participant.dashboard',
+                'label' => 'My surveys',
+                'description' => 'Baseline and follow-up surveys for your care team.',
+            ];
+        }
+
+        return $destinations;
+    }
+
+    public function needsClinicalChooser(): bool
+    {
+        return count($this->clinicalDestinations()) > 1;
+    }
+
+    public function singleClinicalRoute(): ?string
+    {
+        $destinations = $this->clinicalDestinations();
+
+        return count($destinations) === 1 ? $destinations[0]['route'] : null;
+    }
+
+    public function clinicalHomeRoute(): string
+    {
+        if ($this->needsClinicalChooser()) {
+            return 'clinical.home';
+        }
+
+        return $this->singleClinicalRoute() ?? 'dashboard';
+    }
+
     public function preferredDashboardRoute(): string
     {
-        foreach ([
-            UserRole::Admin,
-            UserRole::ClinicalSupervisor,
-            UserRole::Clinician,
-            UserRole::Participant,
-            UserRole::Learner,
-        ] as $role) {
-            if ($this->hasRole($role)) {
-                return $role->dashboardRoute();
-            }
+        $this->loadMissing('assignedRoles');
+
+        if ($this->needsProductHub()) {
+            return 'dashboard';
+        }
+
+        if ($this->hasCoursesProduct() && ! $this->hasClinicalProduct()) {
+            return 'courses.index';
+        }
+
+        if ($this->hasClinicalProduct()) {
+            return $this->clinicalHomeRoute();
         }
 
         return $this->role?->dashboardRoute() ?? 'dashboard';

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AssessmentResult;
+use App\Models\Course;
 use App\Models\Instrument;
 use App\Models\Participant;
 use App\Support\AttachmentQuadrantPresenter;
@@ -33,8 +34,12 @@ class AssessmentUploadController extends Controller
             ->get()
             ->sortBy(fn (Participant $participant): string => strtolower($participant->user->name))
             ->values();
+        $courses = Course::query()
+            ->with(['pretest', 'posttest'])
+            ->orderBy('title')
+            ->get();
 
-        return view('dashboards.admin', compact('instruments', 'completedAssessments', 'screeningParticipants'));
+        return view('dashboards.admin', compact('instruments', 'completedAssessments', 'screeningParticipants', 'courses'));
     }
 
     public function store(Request $request): RedirectResponse

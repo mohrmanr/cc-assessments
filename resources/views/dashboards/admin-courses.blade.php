@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">CE courses</h2>
-            <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500">Admin dashboard</a>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Manage courses</h2>
+            <a href="{{ route('admin.dashboard', ['tab' => 'courses']) }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500">Admin dashboard</a>
         </div>
     </x-slot>
 

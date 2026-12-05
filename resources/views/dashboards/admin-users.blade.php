@@ -48,7 +48,6 @@
                             <th class="px-4 py-3">Account</th>
                             <th class="px-4 py-3">Started therapy</th>
                             <th class="px-4 py-3">Roles</th>
-                            <th class="px-4 py-3">Course access</th>
                             <th class="sticky right-0 z-10 bg-gray-50 px-4 py-3 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">Actions</th>
                         </tr>
                     </thead>
@@ -131,52 +130,69 @@
                                         <button type="submit" class="rounded-md border border-gray-300 px-3 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50">Save roles</button>
                                     </form>
                                 </td>
-                                <td class="px-4 py-4 align-top space-y-3">
-                                    <form method="POST" action="{{ route('admin.users.courses', $user) }}" class="flex flex-wrap gap-2">
-                                        @csrf
-                                        <select name="course_id" class="rounded-md border-gray-300 text-sm" style="width: 14rem; max-width: 100%;" required>
-                                            @foreach ($courses as $course)
-                                                <option value="{{ $course->id }}">{{ $course->title }}</option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">Grant access</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.users.posttest-reset', $user) }}" class="flex flex-wrap gap-2" onsubmit="return confirm('Reset this posttest so the learner can retake it once?')">
-                                        @csrf
-                                        <select name="course_id" class="rounded-md border-gray-300 text-sm" style="width: 14rem; max-width: 100%;" required>
-                                            @foreach ($courses as $course)
-                                                <option value="{{ $course->id }}">{{ $course->title }}</option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit" class="rounded-md border border-red-200 px-3 py-1 text-xs font-semibold text-red-700">Reset posttest</button>
-                                    </form>
-                                </td>
-                                <td class="sticky right-0 z-10 bg-white px-4 py-4 align-top space-y-3 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">
-                                    <details>
-                                        <summary class="cursor-pointer text-xs font-semibold text-indigo-700 hover:text-indigo-600">Reset password</summary>
-                                        <form method="POST" action="{{ route('admin.users.password', $user) }}" class="mt-2 space-y-2" onsubmit="return confirm('Set a new password for {{ $user->name }}?')">
-                                            @csrf
-                                            @method('PUT')
-                                            <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="New password (8+ characters)" class="block w-48 rounded-md border-gray-300 text-xs">
-                                            <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Confirm new password" class="block w-48 rounded-md border-gray-300 text-xs">
-                                            <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500">Save new password</button>
-                                        </form>
-                                    </details>
-                                    @if ($user->id === auth()->id())
-                                        <p class="text-xs text-gray-500">Current account</p>
-                                    @else
-                                        <form
-                                            method="POST"
-                                            action="{{ route('admin.users.destroy', $user) }}"
-                                            onsubmit="return confirm('Delete {{ $user->name }} ({{ $user->email }})? This cannot be undone.')"
+                                <td class="sticky right-0 z-10 bg-white px-4 py-4 align-top shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">
+                                    <div x-data="{ open: false }" class="relative inline-block text-left">
+                                        <button
+                                            type="button"
+                                            @click="open = ! open"
+                                            class="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
                                         >
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="rounded-md border border-red-300 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">
-                                                Delete account
-                                            </button>
-                                        </form>
-                                    @endif
+                                            Actions
+                                        </button>
+                                        <div
+                                            x-show="open"
+                                            x-cloak
+                                            @click.outside="open = false"
+                                            class="absolute right-0 z-20 mt-2 w-72 origin-top-right rounded-md border border-gray-200 bg-white p-3 shadow-lg space-y-3"
+                                        >
+                                            <form method="POST" action="{{ route('admin.users.courses', $user) }}" class="space-y-2">
+                                                @csrf
+                                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Grant course access</p>
+                                                <select name="course_id" class="w-full rounded-md border-gray-300 text-sm" required>
+                                                    @foreach ($courses as $course)
+                                                        <option value="{{ $course->id }}">{{ $course->title }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">Grant access</button>
+                                            </form>
+
+                                            <form method="POST" action="{{ route('admin.users.posttest-reset', $user) }}" class="space-y-2" onsubmit="return confirm('Reset this posttest so the learner can retake it once?')">
+                                                @csrf
+                                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Reset posttest</p>
+                                                <select name="course_id" class="w-full rounded-md border-gray-300 text-sm" required>
+                                                    @foreach ($courses as $course)
+                                                        <option value="{{ $course->id }}">{{ $course->title }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="rounded-md border border-red-200 px-3 py-1 text-xs font-semibold text-red-700">Reset posttest</button>
+                                            </form>
+
+                                            <form method="POST" action="{{ route('admin.users.password', $user) }}" class="space-y-2" onsubmit="return confirm('Set a new password for {{ $user->name }}?')">
+                                                @csrf
+                                                @method('PUT')
+                                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Reset password</p>
+                                                <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="New password (8+ characters)" class="block w-full rounded-md border-gray-300 text-xs">
+                                                <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Confirm new password" class="block w-full rounded-md border-gray-300 text-xs">
+                                                <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500">Save new password</button>
+                                            </form>
+
+                                            @if ($user->id === auth()->id())
+                                                <p class="text-xs text-gray-500">Current account</p>
+                                            @else
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('admin.users.destroy', $user) }}"
+                                                    onsubmit="return confirm('Delete {{ $user->name }} ({{ $user->email }})? This cannot be undone.')"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="rounded-md border border-red-300 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">
+                                                        Delete account
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

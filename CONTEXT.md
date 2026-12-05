@@ -20,6 +20,18 @@ _Avoid_: Module, webinar (those are steps), treatment track
 The Learner home for the Course product: Courses they can purchase or already have Course Access to. Shown in nav when the Account has the Learner role.
 _Avoid_: All courses (BPTI page name), catalog (until we need a public shop)
 
+**Product Hub**:
+The Choose-your-work screen shown when an Account can enter both Clinical Assessment and Course. Single-product Accounts skip it and go straight to that product’s home.
+_Avoid_: Dashboard as a synonym for a Role’s work queue; landing page
+
+**Manage courses**:
+The Admin workspace for editing Course Quizzes (pretest/posttest) and Pass Mark for each Course. Not the Learner Courses List.
+_Avoid_: CE courses (nav label), course catalog
+
+**My surveys**:
+The Participant-facing name for their Clinical Assessment home (baseline and follow-up Assessments). Staff still say Assessment / Instrument in Admin tools.
+_Avoid_: Participant Dashboard (as the primary label), quiz list
+
 **Course Workflow**:
 The six-step page for one Course: Pay, Pretest, Course Video, Posttest, Score, Certificate. Steps enable in order.
 _Avoid_: Coursepage, pipeline

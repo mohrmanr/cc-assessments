@@ -2,10 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Admin Dashboard</h2>
-            <div class="flex flex-wrap items-center gap-4">
-                <a href="{{ route('admin.courses.index') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500">CE courses</a>
-                <a href="{{ route('admin.users.index') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500">Users and roles</a>
-            </div>
+            <a href="{{ route('admin.users.index') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500">Users and roles</a>
         </div>
     </x-slot>
 
@@ -19,6 +16,10 @@
             $defaultTab = 'completed';
         } elseif (session('status') && str_contains(strtolower((string) session('status')), 'uploaded')) {
             $defaultTab = 'assessments';
+        } elseif (session('status') && (str_contains(strtolower((string) session('status')), 'pretest') || str_contains(strtolower((string) session('status')), 'posttest'))) {
+            $defaultTab = 'courses';
+        } elseif (request()->query('tab') === 'courses') {
+            $defaultTab = 'courses';
         }
     @endphp
 
@@ -87,6 +88,17 @@
                         class="whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold"
                     >
                         Upload
+                    </button>
+                    <button
+                        type="button"
+                        @click="tab = 'courses'"
+                        :class="tab === 'courses'
+                            ? 'border-indigo-500 text-indigo-600'
+                            : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'"
+                        class="whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold"
+                    >
+                        Manage courses
+                        <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ $courses->count() }}</span>
                     </button>
                 </nav>
             </div>
@@ -413,6 +425,52 @@
     {"id": "first_language", "text": "If English is not your first language, what is it?", "type": "text", "required": false}
   ]
 }</code></pre>
+                </div>
+            </div>
+
+            <div x-show="tab === 'courses'" x-cloak class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h3 class="font-semibold text-lg text-gray-900">Manage courses</h3>
+                    <p class="mt-1 text-sm text-gray-600">Edit pretest and posttest questions, choices, correct answers, and the course pass mark.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                            <tr>
+                                <th class="px-6 py-3">Course</th>
+                                <th class="px-6 py-3">Pass mark</th>
+                                <th class="px-6 py-3">Pretest</th>
+                                <th class="px-6 py-3">Posttest</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @forelse ($courses as $course)
+                                <tr>
+                                    <td class="px-6 py-4">
+                                        <p class="font-medium text-gray-900">{{ $course->title }}</p>
+                                        <p class="text-xs text-gray-500">{{ $course->slug }}</p>
+                                    </td>
+                                    <td class="px-6 py-4 text-gray-700">{{ $course->pass_percent }}%</td>
+                                    <td class="px-6 py-4">
+                                        <a href="{{ route('admin.courses.quizzes.edit', [$course, 'pretest']) }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
+                                            Edit pretest
+                                            <span class="font-normal text-gray-500">({{ count($course->pretest?->items ?? []) }})</span>
+                                        </a>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <a href="{{ route('admin.courses.quizzes.edit', [$course, 'posttest']) }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
+                                            Edit posttest
+                                            <span class="font-normal text-gray-500">({{ count($course->posttest?->items ?? []) }})</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-6 py-6 text-gray-500">No courses yet.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
