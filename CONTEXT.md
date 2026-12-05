@@ -25,7 +25,7 @@ The Choose-your-work screen shown when an Account can enter both Clinical Assess
 _Avoid_: Dashboard as a synonym for a Role’s work queue; landing page
 
 **Manage courses**:
-The Admin workspace for editing Course Quizzes (pretest/posttest) and Pass Mark for each Course. Not the Learner Courses List.
+The Admin workspace for editing Course Quizzes (pretest/posttest) and Pass Mark for each Course. Admins may also export or import a Course as JSON (content only: settings, video, quizzes, Answer Key—not learner access or submissions). Not the Learner Courses List.
 _Avoid_: CE courses (nav label), course catalog
 
 **My surveys**:

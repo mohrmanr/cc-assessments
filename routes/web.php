@@ -94,6 +94,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::get('/admin/instruments/{instrument}/questions/template.csv', [InstrumentController::class, 'downloadQuestionsTemplate'])
         ->name('admin.instruments.questions.template');
     Route::get('/admin/courses', [CourseAdminController::class, 'index'])->name('admin.courses.index');
+    Route::post('/admin/courses/import', [CourseAdminController::class, 'import'])->name('admin.courses.import');
+    Route::get('/admin/courses/{course}/export', [CourseAdminController::class, 'export'])->name('admin.courses.export');
     Route::get('/admin/courses/{course}/quizzes/{kind}', [CourseAdminController::class, 'editQuiz'])
         ->whereIn('kind', ['pretest', 'posttest'])
         ->name('admin.courses.quizzes.edit');

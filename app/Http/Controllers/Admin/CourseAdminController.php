@@ -6,15 +6,19 @@ use App\Enums\CourseQuizKind;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseQuiz;
+use App\Services\CourseDefinitionService;
 use App\Support\CourseQuizItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CourseAdminController extends Controller
 {
+    public function __construct(protected CourseDefinitionService $definitions) {}
+
     public function index(): View
     {
         $courses = Course::query()
@@ -23,6 +27,41 @@ class CourseAdminController extends Controller
             ->get();
 
         return view('dashboards.admin-courses', compact('courses'));
+    }
+
+    public function export(Course $course): StreamedResponse
+    {
+        $payload = $this->definitions->export($course);
+        $filename = $course->slug.'-course.json';
+
+        return response()->streamDownload(function () use ($payload): void {
+            echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        }, $filename, [
+            'Content-Type' => 'application/json',
+        ]);
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'course_file' => ['required', 'file', 'mimetypes:application/json,text/plain', 'max:1024'],
+        ]);
+
+        $json = file_get_contents($validated['course_file']->getRealPath());
+        $payload = json_decode($json ?: '', true);
+
+        if (! is_array($payload) || json_last_error() !== JSON_ERROR_NONE) {
+            throw ValidationException::withMessages([
+                'course_file' => 'Upload a valid JSON course file.',
+            ]);
+        }
+
+        $course = $this->definitions->import($payload);
+
+        return redirect()
+            ->route('admin.dashboard', ['tab' => 'courses'])
+            ->with('status', "Imported course \"{$course->title}\" ({$course->slug}).")
+            ->with('admin_tab', 'courses');
     }
 
     public function editQuiz(Course $course, string $kind): View

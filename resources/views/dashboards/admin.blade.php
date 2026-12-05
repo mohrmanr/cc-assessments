@@ -8,7 +8,9 @@
 
     @php
         $defaultTab = 'screenings';
-        if ($errors->any()) {
+        if ($errors->has('course_file')) {
+            $defaultTab = 'courses';
+        } elseif ($errors->any()) {
             $defaultTab = 'upload';
         } elseif (session('admin_tab')) {
             $defaultTab = (string) session('admin_tab');
@@ -428,49 +430,72 @@
                 </div>
             </div>
 
-            <div x-show="tab === 'courses'" x-cloak class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="px-6 py-4 border-b border-gray-100">
-                    <h3 class="font-semibold text-lg text-gray-900">Manage courses</h3>
-                    <p class="mt-1 text-sm text-gray-600">Edit pretest and posttest questions, choices, correct answers, and the course pass mark.</p>
+            <div x-show="tab === 'courses'" x-cloak class="space-y-6">
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-lg text-gray-900">Import course JSON</h3>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Upload a course definition to create or replace a course by slug (title, pricing, video, pass mark, pretest, and posttest answer key). Learner access and submissions are not changed.
+                        </p>
+                    </div>
+                    <form method="POST" action="{{ route('admin.courses.import') }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
+                        @csrf
+                        <div>
+                            <label for="course_file" class="block text-xs font-semibold uppercase tracking-wide text-gray-500">Course JSON file</label>
+                            <input id="course_file" name="course_file" type="file" accept="application/json,.json" required class="mt-1 block w-full text-sm text-gray-700">
+                        </div>
+                        <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Import course</button>
+                    </form>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
-                            <tr>
-                                <th class="px-6 py-3">Course</th>
-                                <th class="px-6 py-3">Pass mark</th>
-                                <th class="px-6 py-3">Pretest</th>
-                                <th class="px-6 py-3">Posttest</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse ($courses as $course)
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="px-6 py-4 border-b border-gray-100">
+                        <h3 class="font-semibold text-lg text-gray-900">Manage courses</h3>
+                        <p class="mt-1 text-sm text-gray-600">Edit quizzes in place, or export JSON to back up and edit course content offline.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm">
+                            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                                 <tr>
-                                    <td class="px-6 py-4">
-                                        <p class="font-medium text-gray-900">{{ $course->title }}</p>
-                                        <p class="text-xs text-gray-500">{{ $course->slug }}</p>
-                                    </td>
-                                    <td class="px-6 py-4 text-gray-700">{{ $course->pass_percent }}%</td>
-                                    <td class="px-6 py-4">
-                                        <a href="{{ route('admin.courses.quizzes.edit', [$course, 'pretest']) }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
-                                            Edit pretest
-                                            <span class="font-normal text-gray-500">({{ count($course->pretest?->items ?? []) }})</span>
-                                        </a>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <a href="{{ route('admin.courses.quizzes.edit', [$course, 'posttest']) }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
-                                            Edit posttest
-                                            <span class="font-normal text-gray-500">({{ count($course->posttest?->items ?? []) }})</span>
-                                        </a>
-                                    </td>
+                                    <th class="px-6 py-3">Course</th>
+                                    <th class="px-6 py-3">Pass mark</th>
+                                    <th class="px-6 py-3">Pretest</th>
+                                    <th class="px-6 py-3">Posttest</th>
+                                    <th class="px-6 py-3">JSON</th>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="px-6 py-6 text-gray-500">No courses yet.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @forelse ($courses as $course)
+                                    <tr>
+                                        <td class="px-6 py-4">
+                                            <p class="font-medium text-gray-900">{{ $course->title }}</p>
+                                            <p class="text-xs text-gray-500">{{ $course->slug }}</p>
+                                        </td>
+                                        <td class="px-6 py-4 text-gray-700">{{ $course->pass_percent }}%</td>
+                                        <td class="px-6 py-4">
+                                            <a href="{{ route('admin.courses.quizzes.edit', [$course, 'pretest']) }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
+                                                Edit pretest
+                                                <span class="font-normal text-gray-500">({{ count($course->pretest?->items ?? []) }})</span>
+                                            </a>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <a href="{{ route('admin.courses.quizzes.edit', [$course, 'posttest']) }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
+                                                Edit posttest
+                                                <span class="font-normal text-gray-500">({{ count($course->posttest?->items ?? []) }})</span>
+                                            </a>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <a href="{{ route('admin.courses.export', $course) }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Export</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-6 text-gray-500">No courses yet.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
