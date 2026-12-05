@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\Course;
 use App\Models\CourseQuiz;
 use App\Models\User;
+use App\Support\EssentialCbtPosttestItems;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -95,46 +96,58 @@ class CourseSeeder extends Seeder
             ]
         );
 
-        $cbtItems = [
+        $cbtPretestItems = [
             [
                 'id' => 'q1',
                 'prompt' => 'Cognitive Behavioral Therapy for substance use typically focuses on:',
+                'type' => 'choice',
+                'scored' => true,
+                'required' => true,
                 'choices' => [
-                    'a' => 'Changing thoughts and behaviors that support substance use',
-                    'b' => 'Only prescribing medication',
-                    'c' => 'Avoiding all discussion of triggers',
+                    'A' => 'Changing thoughts and behaviors that support substance use',
+                    'B' => 'Only prescribing medication',
+                    'C' => 'Avoiding all discussion of triggers',
                 ],
-                'correct' => 'a',
+                'correct' => 'A',
             ],
             [
                 'id' => 'q2',
                 'prompt' => 'A common CBT skill used with substance-using clients is:',
+                'type' => 'choice',
+                'scored' => true,
+                'required' => true,
                 'choices' => [
-                    'a' => 'Identifying and coping with high-risk situations',
-                    'b' => 'Ignoring cravings until they pass on their own',
-                    'c' => 'Confronting the client about every slip immediately',
+                    'A' => 'Identifying and coping with high-risk situations',
+                    'B' => 'Ignoring cravings until they pass on their own',
+                    'C' => 'Confronting the client about every slip immediately',
                 ],
-                'correct' => 'a',
+                'correct' => 'A',
             ],
             [
                 'id' => 'q3',
                 'prompt' => 'Placeholder item: select the keyed answer to pass.',
+                'type' => 'choice',
+                'scored' => true,
+                'required' => true,
                 'choices' => [
-                    'a' => 'This is not the keyed answer',
-                    'b' => 'This is the keyed answer',
-                    'c' => 'Also not keyed',
+                    'A' => 'This is not the keyed answer',
+                    'B' => 'This is the keyed answer',
+                    'C' => 'Also not keyed',
                 ],
-                'correct' => 'b',
+                'correct' => 'B',
             ],
             [
                 'id' => 'q4',
                 'prompt' => 'Roleplays in this webinar are intended to help clinicians:',
+                'type' => 'choice',
+                'scored' => true,
+                'required' => true,
                 'choices' => [
-                    'a' => 'Practice easy-to-use CBT methods with substance-using clients',
-                    'b' => 'Replace clinical judgment entirely',
-                    'c' => 'Avoid talking about substance use',
+                    'A' => 'Practice easy-to-use CBT methods with substance-using clients',
+                    'B' => 'Replace clinical judgment entirely',
+                    'C' => 'Avoid talking about substance use',
                 ],
-                'correct' => 'a',
+                'correct' => 'A',
             ],
         ];
 
@@ -156,7 +169,7 @@ class CourseSeeder extends Seeder
             ['course_id' => $cbt->id, 'kind' => CourseQuizKind::Pretest],
             [
                 'title' => 'Essential CBT pretest',
-                'items' => $cbtItems,
+                'items' => $cbtPretestItems,
             ]
         );
 
@@ -164,7 +177,7 @@ class CourseSeeder extends Seeder
             ['course_id' => $cbt->id, 'kind' => CourseQuizKind::Posttest],
             [
                 'title' => 'Essential CBT posttest',
-                'items' => $cbtItems,
+                'items' => EssentialCbtPosttestItems::all(),
             ]
         );
 

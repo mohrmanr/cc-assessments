@@ -45,12 +45,14 @@ class EssentialCbtCourseTest extends TestCase
             ->assertOk()
             ->assertSee('Cognitive Behavioral Therapy for substance use typically focuses on');
 
+        $this->assertGreaterThanOrEqual(13, collect($course->posttest->items)->where('scored', true)->count());
+
         $this->actingAs($learner)
             ->post(route('courses.quiz.store', [$course, 'pretest']), [
-                'q1' => 'a',
-                'q2' => 'a',
-                'q3' => 'b',
-                'q4' => 'a',
+                'q1' => 'A',
+                'q2' => 'A',
+                'q3' => 'B',
+                'q4' => 'A',
             ])
             ->assertRedirect(route('courses.show', $course));
 

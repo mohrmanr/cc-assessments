@@ -6,8 +6,10 @@ use App\Enums\CourseQuizKind;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseQuiz;
+use App\Support\CourseQuizItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -33,6 +35,7 @@ class CourseAdminController extends Controller
             'kind' => $quizKind,
             'quiz' => $quiz,
             'items' => $this->editableItems($quiz?->items ?? []),
+            'itemTypes' => CourseQuizItem::TYPES,
         ]);
     }
 
@@ -44,17 +47,20 @@ class CourseAdminController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'pass_percent' => ['required', 'integer', 'min:1', 'max:100'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.id' => ['required', 'string', 'max:64', 'regex:/^[a-z0-9_]+$/'],
+            'items.*.id' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_]+$/'],
             'items.*.prompt' => ['required', 'string', 'max:2000'],
-            'items.*.correct' => ['required', 'string', 'max:16'],
-            'items.*.choices' => ['required', 'array', 'min:2'],
-            'items.*.choices.*.key' => ['required', 'string', 'max:16', 'regex:/^[a-z0-9_]+$/'],
-            'items.*.choices.*.label' => ['required', 'string', 'max:1000'],
+            'items.*.type' => ['required', Rule::in(CourseQuizItem::TYPES)],
+            'items.*.scored' => ['sometimes', 'boolean'],
+            'items.*.required' => ['sometimes', 'boolean'],
+            'items.*.correct' => ['nullable', 'string', 'max:16'],
+            'items.*.choices' => ['nullable', 'array'],
+            'items.*.choices.*.key' => ['nullable', 'string', 'max:16', 'regex:/^[a-zA-Z0-9_]*$/'],
+            'items.*.choices.*.label' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $items = $this->normalizeItems($validated['items']);
         $this->assertUniqueIds($items);
-        $this->assertCorrectKeysExist($items);
+        $this->assertScoredAnswerKeys($items);
 
         $course->update([
             'pass_percent' => (int) $validated['pass_percent'],
@@ -69,22 +75,24 @@ class CourseAdminController extends Controller
         );
 
         $label = $quizKind === CourseQuizKind::Pretest ? 'Pretest' : 'Posttest';
+        $scoredCount = collect($items)->filter(fn (array $item): bool => CourseQuizItem::isScored($item))->count();
 
         return redirect()
             ->route('admin.courses.quizzes.edit', [$course, $quizKind->value])
-            ->with('status', "{$label} saved for {$course->title}.")
+            ->with('status', "{$label} saved for {$course->title} ({$scoredCount} scored questions, pass mark {$course->fresh()->pass_percent}%).")
             ->with('admin_tab', 'courses');
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $items
-     * @return array<int, array{id: string, prompt: string, choices: array<int, array{key: string, label: string}>, correct: string}>
+     * @return array<int, array<string, mixed>>
      */
     protected function editableItems(array $items): array
     {
         $editable = [];
 
         foreach ($items as $item) {
+            $type = CourseQuizItem::type($item);
             $choices = [];
             foreach (($item['choices'] ?? []) as $key => $label) {
                 $choices[] = [
@@ -93,18 +101,21 @@ class CourseAdminController extends Controller
                 ];
             }
 
-            if ($choices === []) {
+            if ($type === 'choice' && $choices === []) {
                 $choices = [
-                    ['key' => 'a', 'label' => ''],
-                    ['key' => 'b', 'label' => ''],
+                    ['key' => 'A', 'label' => ''],
+                    ['key' => 'B', 'label' => ''],
                 ];
             }
 
             $editable[] = [
                 'id' => (string) ($item['id'] ?? ''),
                 'prompt' => (string) ($item['prompt'] ?? ''),
+                'type' => $type,
+                'scored' => CourseQuizItem::isScored($item),
+                'required' => CourseQuizItem::isRequired($item),
                 'choices' => $choices,
-                'correct' => (string) ($item['correct'] ?? ($choices[0]['key'] ?? 'a')),
+                'correct' => (string) ($item['correct'] ?? ($choices[0]['key'] ?? 'A')),
             ];
         }
 
@@ -112,11 +123,14 @@ class CourseAdminController extends Controller
             $editable[] = [
                 'id' => 'q1',
                 'prompt' => '',
+                'type' => 'choice',
+                'scored' => true,
+                'required' => true,
                 'choices' => [
-                    ['key' => 'a', 'label' => ''],
-                    ['key' => 'b', 'label' => ''],
+                    ['key' => 'A', 'label' => ''],
+                    ['key' => 'B', 'label' => ''],
                 ],
-                'correct' => 'a',
+                'correct' => 'A',
             ];
         }
 
@@ -125,37 +139,60 @@ class CourseAdminController extends Controller
 
     /**
      * @param  array<int, array<string, mixed>>  $rawItems
-     * @return array<int, array{id: string, prompt: string, choices: array<string, string>, correct: string}>
+     * @return array<int, array<string, mixed>>
      */
     protected function normalizeItems(array $rawItems): array
     {
         $items = [];
 
         foreach ($rawItems as $item) {
+            $type = CourseQuizItem::type($item);
+            $scored = $type === 'choice' && filter_var($item['scored'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $required = filter_var($item['required'] ?? true, FILTER_VALIDATE_BOOLEAN);
             $choices = [];
-            foreach ($item['choices'] as $choice) {
-                $key = strtolower(trim((string) $choice['key']));
-                if ($key === '' || isset($choices[$key])) {
+
+            if ($type === 'choice') {
+                foreach (($item['choices'] ?? []) as $choice) {
+                    $key = strtoupper(trim((string) ($choice['key'] ?? '')));
+                    $label = trim((string) ($choice['label'] ?? ''));
+                    if ($key === '') {
+                        continue;
+                    }
+                    if (isset($choices[$key])) {
+                        throw ValidationException::withMessages([
+                            'items' => 'Each question needs unique choice keys (for example A, B, C).',
+                        ]);
+                    }
+                    $choices[$key] = $label;
+                }
+
+                if (count($choices) < 2) {
                     throw ValidationException::withMessages([
-                        'items' => 'Each question needs unique choice keys (for example a, b, c).',
+                        'items' => 'Multiple-choice questions need at least two choices.',
                     ]);
                 }
-                $choices[$key] = trim((string) $choice['label']);
             }
 
-            $items[] = [
+            $correct = $scored
+                ? strtoupper(trim((string) ($item['correct'] ?? '')))
+                : null;
+
+            $items[] = array_filter([
                 'id' => strtolower(trim((string) $item['id'])),
                 'prompt' => trim((string) $item['prompt']),
-                'choices' => $choices,
-                'correct' => strtolower(trim((string) $item['correct'])),
-            ];
+                'type' => $type,
+                'scored' => $scored,
+                'required' => $required,
+                'choices' => $type === 'choice' ? $choices : null,
+                'correct' => $correct,
+            ], fn ($value) => $value !== null);
         }
 
         return $items;
     }
 
     /**
-     * @param  array<int, array{id: string, prompt: string, choices: array<string, string>, correct: string}>  $items
+     * @param  array<int, array<string, mixed>>  $items
      */
     protected function assertUniqueIds(array $items): void
     {
@@ -168,16 +205,34 @@ class CourseAdminController extends Controller
     }
 
     /**
-     * @param  array<int, array{id: string, prompt: string, choices: array<string, string>, correct: string}>  $items
+     * @param  array<int, array<string, mixed>>  $items
      */
-    protected function assertCorrectKeysExist(array $items): void
+    protected function assertScoredAnswerKeys(array $items): void
     {
         foreach ($items as $index => $item) {
-            if (! array_key_exists($item['correct'], $item['choices'])) {
+            if (! CourseQuizItem::isScored($item)) {
+                continue;
+            }
+
+            $correct = (string) ($item['correct'] ?? '');
+            $choices = $item['choices'] ?? [];
+            if ($correct === '' || ! array_key_exists($correct, $choices)) {
                 throw ValidationException::withMessages([
-                    "items.{$index}.correct" => 'The correct answer must match one of the choice keys for that question.',
+                    "items.{$index}.correct" => 'Scored questions need an answer-key choice that matches one of the choice keys.',
                 ]);
             }
+            if (trim((string) $choices[$correct]) === '') {
+                throw ValidationException::withMessages([
+                    "items.{$index}.correct" => 'The answer-key choice needs choice text filled in.',
+                ]);
+            }
+        }
+
+        $scoredCount = collect($items)->filter(fn (array $item): bool => CourseQuizItem::isScored($item))->count();
+        if ($scoredCount === 0) {
+            throw ValidationException::withMessages([
+                'items' => 'Add at least one scored multiple-choice question with an answer key (needed for Pass Mark).',
+            ]);
         }
     }
 }

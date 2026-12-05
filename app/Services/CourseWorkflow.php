@@ -10,6 +10,7 @@ use App\Models\CoursePurchase;
 use App\Models\CourseQuiz;
 use App\Models\CourseQuizSubmission;
 use App\Models\User;
+use App\Support\CourseQuizItem;
 
 class CourseWorkflow
 {
@@ -110,25 +111,25 @@ class CourseWorkflow
      */
     public function grade(CourseQuiz $quiz, array $answers, int $passPercent): array
     {
-        $items = $quiz->items ?? [];
-        $correct = 0;
-        $total = count($items);
+        $scoredItems = collect($quiz->items ?? [])
+            ->filter(fn (array $item): bool => CourseQuizItem::isScored($item))
+            ->values();
 
-        foreach ($items as $item) {
-            $id = (string) ($item['id'] ?? '');
-            if ($id !== '' && ($answers[$id] ?? null) === ($item['correct'] ?? null)) {
-                $correct++;
-            }
-        }
+        $total = $scoredItems->count();
+        $correct = $scoredItems
+            ->filter(fn (array $item): bool => CourseQuizItem::answerMatches($item, $answers))
+            ->count();
 
         $score = $total === 0 ? 0.0 : round(($correct / $total) * 100, 1);
         $passed = $quiz->kind === CourseQuizKind::Posttest
-            ? $score >= $passPercent
+            ? ($total === 0 ? false : $score >= $passPercent)
             : true;
 
         return [
             'score' => $score,
             'passed' => $passed,
+            'correct' => $correct,
+            'total' => $total,
         ];
     }
 

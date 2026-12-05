@@ -6,8 +6,10 @@ use App\Enums\CourseQuizKind;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Services\CourseWorkflow;
+use App\Support\CourseQuizItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CourseController extends Controller
@@ -81,10 +83,31 @@ class CourseController extends Controller
         }
         abort_unless($quiz, 404);
 
-        $itemIds = collect($quiz->items)->pluck('id')->all();
         $rules = [];
-        foreach ($itemIds as $id) {
-            $rules[$id] = ['required', 'string'];
+        foreach ($quiz->items ?? [] as $item) {
+            $id = (string) ($item['id'] ?? '');
+            if ($id === '') {
+                continue;
+            }
+
+            $type = CourseQuizItem::type($item);
+            $required = CourseQuizItem::isRequired($item);
+            $rule = [$required ? 'required' : 'nullable', 'string'];
+
+            if ($type === 'choice') {
+                $rule[] = Rule::in(array_map('strval', array_keys($item['choices'] ?? [])));
+            } elseif ($type === 'email') {
+                $rule[] = 'email';
+                $rule[] = 'max:255';
+            } elseif ($type === 'date') {
+                $rule[] = 'date';
+            } elseif ($type === 'textarea') {
+                $rule[] = 'max:5000';
+            } else {
+                $rule[] = 'max:500';
+            }
+
+            $rules[$id] = $rule;
         }
         $answers = $request->validate($rules);
 

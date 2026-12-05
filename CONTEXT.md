@@ -121,8 +121,12 @@ The required Course quiz after the video. Completing it produces a Score. Not a 
 _Avoid_: Survey (SurveyMonkey), re-assessment
 
 **Course Quiz**:
-A scored question set attached to a Course as Pretest or Posttest. Admins edit it separately from clinical Instruments (questions, choices, correct answers, Pass Mark). Learners take it in the existing survey-style UI. Replaces SurveyMonkey for CE.
+A question set attached to a Course as Pretest or Posttest. Admins edit questions, types, the Answer Key (correct choice on scored items), and Pass Mark under Manage courses. Unscored items (access code, email, feedback) are collected but do not affect Score. Learners take it in the course survey UI. Replaces SurveyMonkey for CE.
 _Avoid_: Instrument, Assessment, SurveyMonkey survey
+
+**Answer Key**:
+The correct choice for each scored Course Quiz question. Set by Admins in Manage courses. Only scored multiple-choice items participate in Pass Mark.
+_Avoid_: Hard-coded answers, grading script
 
 **Pass Mark**:
 The minimum Posttest Score that unlocks Certificate. Set per Course. The first Course uses 75%.

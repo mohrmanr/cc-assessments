@@ -42,20 +42,33 @@ class AdminCourseQuizEditTest extends TestCase
                 [
                     'id' => 'q1',
                     'prompt' => 'Updated CBT focus question?',
-                    'correct' => 'b',
+                    'type' => 'choice',
+                    'scored' => '1',
+                    'required' => '1',
+                    'correct' => 'B',
                     'choices' => [
-                        ['key' => 'a', 'label' => 'Medication only'],
-                        ['key' => 'b', 'label' => 'Thoughts and behaviors'],
-                        ['key' => 'c', 'label' => 'Ignore triggers'],
+                        ['key' => 'A', 'label' => 'Medication only'],
+                        ['key' => 'B', 'label' => 'Thoughts and behaviors'],
+                        ['key' => 'C', 'label' => 'Ignore triggers'],
                     ],
                 ],
                 [
                     'id' => 'q2',
-                    'prompt' => 'Second updated question?',
-                    'correct' => 'a',
+                    'prompt' => 'Please enter your email address so we can match your pretest and posttest answers.',
+                    'type' => 'email',
+                    'scored' => '0',
+                    'required' => '1',
+                ],
+                [
+                    'id' => 'q3',
+                    'prompt' => 'Second scored question?',
+                    'type' => 'choice',
+                    'scored' => '1',
+                    'required' => '1',
+                    'correct' => 'A',
                     'choices' => [
-                        ['key' => 'a', 'label' => 'Correct'],
-                        ['key' => 'b', 'label' => 'Wrong'],
+                        ['key' => 'A', 'label' => 'Correct'],
+                        ['key' => 'B', 'label' => 'Wrong'],
                     ],
                 ],
             ],
@@ -74,10 +87,13 @@ class AdminCourseQuizEditTest extends TestCase
             ->firstOrFail();
 
         $this->assertSame('Essential CBT posttest (updated)', $quiz->title);
-        $this->assertCount(2, $quiz->items);
+        $this->assertCount(3, $quiz->items);
         $this->assertSame('Updated CBT focus question?', $quiz->items[0]['prompt']);
-        $this->assertSame('b', $quiz->items[0]['correct']);
-        $this->assertSame('Thoughts and behaviors', $quiz->items[0]['choices']['b']);
+        $this->assertSame('B', $quiz->items[0]['correct']);
+        $this->assertTrue($quiz->items[0]['scored']);
+        $this->assertSame('Thoughts and behaviors', $quiz->items[0]['choices']['B']);
+        $this->assertSame('email', $quiz->items[1]['type']);
+        $this->assertFalse($quiz->items[1]['scored']);
     }
 
     public function test_learner_cannot_edit_course_quizzes(): void
