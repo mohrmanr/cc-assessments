@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountActivationController;
 use App\Http\Controllers\Admin\AssessmentUploadController;
 use App\Http\Controllers\Admin\InstrumentController;
 use App\Http\Controllers\Admin\UserAdminController;
+use App\Http\Controllers\Admin\CourseAdminController;
 use App\Http\Controllers\Learner\CourseController;
 use App\Http\Controllers\Clinician\CaseloadController;
 use App\Http\Controllers\DashboardController;
@@ -88,6 +89,13 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
         ->name('admin.instruments.questions.import');
     Route::get('/admin/instruments/{instrument}/questions/template.csv', [InstrumentController::class, 'downloadQuestionsTemplate'])
         ->name('admin.instruments.questions.template');
+    Route::get('/admin/courses', [CourseAdminController::class, 'index'])->name('admin.courses.index');
+    Route::get('/admin/courses/{course}/quizzes/{kind}', [CourseAdminController::class, 'editQuiz'])
+        ->whereIn('kind', ['pretest', 'posttest'])
+        ->name('admin.courses.quizzes.edit');
+    Route::put('/admin/courses/{course}/quizzes/{kind}', [CourseAdminController::class, 'updateQuiz'])
+        ->whereIn('kind', ['pretest', 'posttest'])
+        ->name('admin.courses.quizzes.update');
     Route::get('/admin/users', [UserAdminController::class, 'index'])->name('admin.users.index');
     Route::get('/admin/users/download', [UserAdminController::class, 'download'])->name('admin.users.download');    Route::post('/admin/users', [UserAdminController::class, 'store'])->name('admin.users.store');
     Route::post('/admin/users/{user}/roles', [UserAdminController::class, 'updateRoles'])->name('admin.users.roles');

@@ -26,6 +26,9 @@
                         </x-nav-link>
                     @endif
                     @if (Auth::user()->isAdmin())
+                        <x-nav-link :href="route('admin.courses.index')" :active="request()->routeIs('admin.courses.*')">
+                            CE courses
+                        </x-nav-link>
                         <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
                             Users
                         </x-nav-link>
@@ -96,6 +99,9 @@
                 </x-responsive-nav-link>
             @endif
             @if (Auth::user()->isAdmin())
+                <x-responsive-nav-link :href="route('admin.courses.index')" :active="request()->routeIs('admin.courses.*')">
+                    CE courses
+                </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
                     Users
                 </x-responsive-nav-link>
