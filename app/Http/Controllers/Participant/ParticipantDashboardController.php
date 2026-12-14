@@ -80,17 +80,12 @@ class ParticipantDashboardController extends Controller
                 ->first()
             : null;
 
-        $consent = $participant?->latestConsent;
-        $consented = (bool) $participant?->hasConsented();
-
         return view('dashboards.participant', compact(
             'participant',
             'baselineDone',
             'followUpDue',
             'baselineSurveys',
-            'latestResult',
-            'consent',
-            'consented'
+            'latestResult'
         ));
     }
 

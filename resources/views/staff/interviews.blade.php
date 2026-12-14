@@ -27,7 +27,6 @@
                             <tr>
                                 <th class="px-4 py-3">User ID</th>
                                 <th class="px-4 py-3">Participant</th>
-                                <th class="px-4 py-3">Consent</th>
                                 @foreach ($instruments as $instrument)
                                     <th class="px-4 py-3">{{ $instrument->version ?: $instrument->name }}</th>
                                 @endforeach
@@ -40,21 +39,6 @@
                                     <td class="px-4 py-3 align-top">
                                         <p class="font-semibold text-gray-900">{{ $participant->user->name }}</p>
                                         <p class="text-gray-500">{{ $participant->user->email }}</p>
-                                    </td>
-                                    @php
-                                        $consent = $participant->latestConsent;
-                                        $consented = $participant->hasConsented();
-                                    @endphp
-                                    <td class="px-4 py-3 align-top">
-                                        @if ($consented)
-                                            <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-800">Signed</span>
-                                            <p class="mt-1 text-xs text-gray-500">{{ $consent->created_at->format('M j, Y') }}</p>
-                                        @elseif ($consent)
-                                            <span class="rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800">Declined</span>
-                                            <p class="mt-1 text-xs text-gray-500">{{ $consent->created_at->format('M j, Y') }}</p>
-                                        @else
-                                            <span class="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600">Not yet</span>
-                                        @endif
                                     </td>
                                     @foreach ($instruments as $instrument)
                                         @php

@@ -68,8 +68,6 @@ class SemiStructuredInterviewTest extends TestCase
 
         $profile = $this->participant->participantProfile;
 
-        $this->actingAs($this->participant)->post(route('participant.consent.store'), ['decision' => 'yes']);
-
         $this->actingAs($this->participant)->get(route('participant.dashboard'))
             ->assertOk()
             ->assertDontSee('Semi-structured Interview')

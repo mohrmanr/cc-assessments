@@ -101,8 +101,8 @@ After eligibility approval, the participant receives a one-time email invite lin
 _Avoid_: Registration, signup
 
 **Informed Consent**:
-The research consent form a Participant must answer Yes to after Account Activation and before any Assessment (self-service or staff interview). Each Yes/No is stored with name, date, and form version; a No can later become Yes, but a Yes is withdrawn only through the Principal Investigator.
-_Avoid_: Terms, agreement, signup
+Physical research consent is obtained outside the Assessment Portal. Staff enable the Participant Account after the signed form is on file. The portal does not collect electronic consent or block Assessments on consent status.
+_Avoid_: E-signature in portal, consent gate, Yes/No consent button
 
 **Safety Flag**:
 A high-risk signal during screening (e.g. suicidality) that triggers a clinician alert even when no account is created.

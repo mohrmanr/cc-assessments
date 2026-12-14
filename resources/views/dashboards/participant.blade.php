@@ -14,31 +14,6 @@
             <div class="bg-white shadow-sm rounded-lg p-6 space-y-4">
                 <p class="text-gray-700">Welcome, {{ auth()->user()->name }}.</p>
 
-                @if ($consented)
-                    <p class="text-sm text-gray-600">
-                        Informed consent signed {{ $consent->created_at->format('M j, Y') }}.
-                        <a href="{{ route('participant.consent.show') }}" class="font-semibold text-indigo-700 underline">View / print your copy</a>
-                    </p>
-                @elseif ($consent)
-                    <div class="rounded-md bg-amber-50 border border-amber-200 p-4">
-                        <p class="text-sm font-semibold text-amber-900">Informed consent</p>
-                        <p class="text-sm text-amber-900 mt-1">
-                            On {{ $consent->created_at->format('M j, Y') }} you chose not to participate in the research.
-                            You can still complete your surveys. If you change your mind about research participation, contact Andrew Schaeffer (Principal Investigator) at
-                            <a href="mailto:acsinnyc@gmail.com" class="underline">acsinnyc@gmail.com</a> or 646-586-5597, or
-                            <a href="{{ route('participant.consent.show') }}" class="underline">review the consent form again</a>.
-                        </p>
-                    </div>
-                @else
-                    <div class="rounded-md bg-indigo-50 border border-indigo-100 p-4">
-                        <p class="text-sm font-semibold text-indigo-900">Informed consent (optional)</p>
-                        <p class="text-sm text-indigo-800 mt-1">You can complete your surveys now. When you are ready, you may also review the research consent form.</p>
-                        <a href="{{ route('participant.consent.show') }}" class="mt-3 inline-flex rounded-md border border-indigo-300 bg-white px-4 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-100">
-                            Review consent form
-                        </a>
-                    </div>
-                @endif
-
                 @if (! $baselineDone)
                     <div class="rounded-md bg-indigo-50 border border-indigo-100 p-4">
                         <p class="text-sm font-semibold text-indigo-900">Baseline surveys</p>

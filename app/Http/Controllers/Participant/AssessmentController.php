@@ -64,7 +64,7 @@ class AssessmentController extends Controller
 
         $followUp = app(AssessmentFollowUp::class);
         $participants = Participant::query()
-            ->with(['user', 'latestConsent', 'assessmentResults' => fn ($query) => $query
+            ->with(['user', 'assessmentResults' => fn ($query) => $query
                 ->whereIn('instrument_id', $instruments->pluck('id'))
                 ->with('enteredBy')
                 ->orderByDesc('administered_at')])

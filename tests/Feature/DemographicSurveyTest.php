@@ -204,7 +204,6 @@ class DemographicSurveyTest extends TestCase
         ])->assertSessionHasNoErrors();
         $instrument = Instrument::query()->where('slug', 'mixed-check')->firstOrFail();
 
-        $this->actingAs($this->participant)->post(route('participant.consent.store'), ['decision' => 'yes']);
         $this->actingAs($this->participant)
             ->post(route('participant.assessments.store', $instrument), ['q1' => '2', 'q2' => '1', 'age' => '40', 'role' => '2'])
             ->assertSessionHasNoErrors();

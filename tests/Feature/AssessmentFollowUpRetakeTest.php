@@ -28,8 +28,6 @@ class AssessmentFollowUpRetakeTest extends TestCase
         $this->seed(EvaluationPortalSeeder::class);
         $this->participant = User::query()->where('email', 'participant@connectionscounseling.test')->firstOrFail();
         $this->pcl5 = Instrument::query()->where('slug', 'pcl-5')->firstOrFail();
-
-        $this->actingAs($this->participant)->post(route('participant.consent.store'), ['decision' => 'yes']);
     }
 
     /**
